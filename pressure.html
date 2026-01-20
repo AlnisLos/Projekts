@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Blood Pressure Calculator</title>
+
+        <style>
+            body {
+                font-family: Arial, sans-serif;
+                background: whitesmoke;
+                margin: 0;
+                padding: 20px;
+            }
+
+            .home {
+                max-width: 900px;
+                margin: 0 auto 20px;
+            }
+
+            .home p {
+                color: dimgray;
+            }
+
+            .container {
+                max-width: 900px;
+                margin: 0 auto;
+                background: white;
+                padding: 20px;
+                border-radius: 12px;
+            }
+
+            .form {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 20px;
+            }
+
+            .field {
+                display: flex;
+                flex-direction: column;
+                gap: 6px;
+            }
+
+            .field input {
+                padding: 10px;
+                border-radius: 8px;
+                border: 1px solid lightgray;
+            }
+
+            .range {
+                font-size: 12px;
+                color: gray;
+            }
+
+            .buttons {
+                grid-column: 1 / -1;
+                display: flex;
+                gap: 10px;
+            }
+
+            button {
+                padding: 10px 16px;
+                border-radius: 8px;
+                border: none;
+                cursor: pointer;
+            }
+
+            #calc {
+                background: black;
+                color: white;
+            }
+
+            #sample,
+            #reset {
+                background: lightgray;
+            }
+
+            .results {
+                margin-top: 30px;
+            }
+
+            .status {
+                display: inline-block;
+                padding: 8px 16px;
+                border-radius: 20px;
+                font-weight: bold;
+                margin-bottom: 15px;
+            }
+
+            .good {
+                background: lightgreen;
+                color: darkgreen;
+            }
+
+            .normal {
+                background: lightblue;
+                color: darkblue;
+            }
+
+            .bad {
+                background: lightcoral;
+                color: darkred;
+            }
+
+            .cards {
+                display: grid;
+                grid-template-columns: repeat(4, 1fr);
+                gap: 15px;
+            }
+
+            .card {
+                background: snow;
+                padding: 15px;
+                border-radius: 10px;
+            }
+
+            .card span {
+                display: block;
+                font-size: 13px;
+                color: dimgray;
+            }
+
+            .warning {
+                margin-top: 15px;
+                font-size: 13px;
+                color: darkorange;
+            }
+        </style>
+    </head>
+
+    <body>
+
+        <div class="home">
+            <h3>Blood Pressure Calculator</h3>
+            <p>Enter systolic and diastolic values (mmHg). Calculates category, MAP, and pulse pressure.</p>
+        </div>
+
+        <div class="container">
+
+            <div class="form">
+                <div class="field">
+                    <label>Systolic</label>
+                    <input id="sys" placeholder="e.g. 120">
+                    <div class="range">~90–180 mmHg</div>
+                </div>
+
+                <div class="field">
+                    <label>Diastolic</label>
+                    <input id="dia" placeholder="e.g. 80">
+                    <div class="range">~60–120 mmHg</div>
+                </div>
+
+                <div class="field">
+                    <label>Pulse (optional)</label>
+                    <input id="pulse" placeholder="e.g. 72">
+                </div>
+
+                <div class="field">
+                    <label>Age (optional)</label>
+                    <input id="age" placeholder="e.g. 35">
+                </div>
+
+                <div class="buttons">
+                    <button id="calc">Calculate</button>
+                    <button id="sample">Try sample</button>
+                    <button id="reset">Reset</button>
+                </div>
+            </div>
+
+            <div class="results">
+                <div id="status" class="status normal">—</div>
+
+                <div class="cards">
+                    <div class="card">
+                        <span>Classification</span>
+                        <strong id="classification">—</strong>
+                    </div>
+                    <div class="card">
+                        <span>MAP</span>
+                        <strong id="map">— mmHg</strong>
+                    </div>
+                    <div class="card">
+                        <span>Pulse Pressure</span>
+                        <strong id="pp">— mmHg</strong>
+                    </div>
+                    <div class="card">
+                        <span>Notes</span>
+                        <strong id="notes">—</strong>
+                    </div>
+                </div>
+
+                <div class="warning">
+                    Educational use only. If systolic ≥180 or diastolic ≥120, seek medical help.
+                </div>
+            </div>
+
+        </div>
+
+        <script>
+            const sys = document.getElementById("sys"),
+            dia = document.getElementById("dia"),
+            pulse = document.getElementById("pulse"),
+            age = document.getElementById("age");
+
+            const statusEl = document.getElementById("status"),
+            classificationEl = document.getElementById("classification"),
+            mapEl = document.getElementById("map"),
+            ppEl = document.getElementById("pp"),
+            notesEl = document.getElementById("notes");
+
+            document.getElementById("calc").onclick = calculate;
+            document.getElementById("sample").onclick = () => {
+                sys.value = 90;
+                dia.value = 60;
+                calculate();
+            };
+            document.getElementById("reset").onclick = resetForm;
+
+            function calculate() {
+                const s = Number(sys.value);
+                const d = Number(dia.value);
+
+                if (!s || !d) return;
+
+                const map = Math.round(d + (s - d) / 3);
+                const pp = s - d;
+
+                let statusText,
+                statusClass,
+                classification;
+
+                if (s<120 && d<80) {
+                    statusText="Good";
+                    statusClass="good";
+                    classification="Normal BP";
+                } 
+                else if (s<130 && d<80) {
+                    statusText="Normal";
+                    statusClass="normal";
+                    classification="Elevated";
+                } 
+                else {
+                    statusText="Bad";
+                    statusClass="bad";
+                    classification="Hypertension";
+                }
+
+                statusEl.textContent=statusText;
+                statusEl.className=`status ${statusClass}`;
+
+                classificationEl.textContent = classification;
+                mapEl.textContent=map+" mmHg";
+                ppEl.textContent=pp+" mmHg";
+                notesEl.textContent=statusText === "Bad" ? "Consult a doctor" : "-";
+            }
+
+            function resetForm() {
+                sys.value="";
+                dia.value="";
+                pulse.value="";
+                age.value="";
+
+                statusEl.textContent="-";
+                statusEl.className="status normal";
+
+                classificationEl.textContent="-";
+                mapEl.textContent="- mmHg";
+                ppEl.textContent="- mmHg";
+                notesEl.textContent="-";
+            }
+        </script>
+
+    </body>
+</html>
